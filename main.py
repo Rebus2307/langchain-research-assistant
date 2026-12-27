@@ -35,6 +35,15 @@ def build_agent():
     return agent, parser
 
 
+def get_topic() -> str:
+    """Pide el tema al usuario por consola, rechazando entradas vacías."""
+    while True:
+        topic = input("¿Qué tema quieres investigar? > ").strip()
+        if topic:
+            return topic
+        print("El tema no puede estar vacío. Inténtalo de nuevo.\n")
+
+
 def run_research(topic: str):
     agent, parser = build_agent()
     result = agent.invoke({
@@ -53,7 +62,6 @@ def run_research(topic: str):
         print(f"sources: {parsed.sources}")
         print(f"tools_used: {parsed.tools_used}")
 
-        # Guardar explícitamente en .txt (no depende de que el LLM llame a save_to_txt)
         save_msg = save_to_txt.invoke({
             "content": parsed.model_dump_json(indent=2),
             "filename": "research_output.txt",
@@ -66,4 +74,11 @@ def run_research(topic: str):
 
 
 if __name__ == "__main__":
-    run_research("historia de la imprenta")
+    while True:
+        topic = get_topic()
+        run_research(topic)
+
+        again = input("\n¿Investigar otro tema? (s/n): ").strip().lower()
+        if again != "s":
+            print("¡Hasta luego!")
+            break
